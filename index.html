@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetChat × DoradoBet — Prototipos</title>
+<style>
+  :root {
+    --bg: #f6f4ed;
+    --card: #ffffff;
+    --text: #1c1c1c;
+    --muted: #6a6a6a;
+    --muted-2: #999;
+    --gold: #fbbf24;
+    --gold-2: #f59e0b;
+    --gold-deep: #d97706;
+    --black: #0a0a0c;
+    --green: #22c55e;
+    --line: #e5e2d8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .header {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .h-logo {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 19px; color: #1a1a1a;
+  }
+  .h-logo .mark {
+    width: 28px; height: 28px;
+    background: #1a1a1a; color: var(--gold);
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px; font-style: italic;
+  }
+  .h-sep { color: var(--muted-2); margin: 0 6px; }
+  .h-sub { color: var(--muted); font-weight: 500; font-size: 14px; }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-2) 100%);
+    border-radius: 14px;
+    padding: 30px 32px;
+    color: #1a1a1a;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "💬"; position: absolute;
+    right: 22px; bottom: -14px;
+    font-size: 110px; opacity: 0.12;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 28px; font-weight: 900;
+    letter-spacing: -0.02em;
+    position: relative;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 15px;
+    color: rgba(0,0,0,0.75);
+    max-width: 640px;
+    position: relative;
+  }
+
+  .section-head {
+    display: flex; align-items: baseline;
+    margin: 40px 0 16px;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--line);
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 18px; font-weight: 800;
+    color: #1a1a1a;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .section-head .count {
+    font-size: 12px; color: var(--muted);
+    font-weight: 600;
+  }
+  .section-head .ic {
+    font-size: 18px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 22px 18px;
+    display: flex; flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border-color: var(--gold);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+  }
+  .card:hover::before { transform: scaleX(1); }
+
+  .card .badge {
+    display: inline-block;
+    background: rgba(251,191,36,0.18);
+    color: var(--gold-deep);
+    font-size: 11px; font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    align-self: flex-start;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 17px; font-weight: 800;
+    color: #1a1a1a;
+    line-height: 1.3;
+  }
+  .card p {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--muted);
+    flex: 1;
+    line-height: 1.55;
+  }
+  .card .link {
+    display: inline-flex; align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--gold-deep);
+  }
+  .card .link::after {
+    content: "→";
+    transition: transform 0.15s;
+  }
+  .card:hover .link::after { transform: translateX(3px); }
+
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px solid var(--line);
+    color: var(--muted-2);
+    font-size: 12px;
+  }
+  footer b { color: var(--gold-deep); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-logo">
+    <span class="mark">B</span>
+    BetChat
+  </div>
+  <span class="h-sep">×</span>
+  <div class="h-logo">
+    <span class="mark" style="font-size:15px;">D</span>
+    DoradoBet
+  </div>
+  <span class="h-sub" style="margin-left: 16px;">Prototipos de integración</span>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>BetChat en la home de DoradoBet</h1>
+    <p>Tres variantes de integración del widget de chat de eventos deportivos en la página principal, tanto en desktop como en móvil. Todos los datos y mensajes son mock.</p>
+  </div>
+
+  <div class="section-head">
+    <span class="ic">🖥️</span>
+    <h2>Desktop</h2>
+    <span class="count">3 variantes</span>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="./v2-desktop-v2-chatrow.html">
+      <span class="badge">Variante 2</span>
+      <h3>Chat en la ficha del evento</h3>
+      <p>Una línea de chat se integra al pie de cada tarjeta negra de evento en el carrusel. Cada mensaje lleva sin ambigüedad a su partido y a su chat — la conversión más alta hacia la vista del evento.</p>
+      <span class="link">Abrir prototipo</span>
+    </a>
+
+    <a class="card" href="./v2-desktop-v3-heatmap.html">
+      <span class="badge">Variante 3</span>
+      <h3>Heatmap por deporte</h3>
+      <p>Bloque dedicado entre la barra de deportes y el carrusel. La intensidad de cada celda refleja la actividad de los chats; al hacer clic se despliegan los mensajes destacados.</p>
+      <span class="link">Abrir prototipo</span>
+    </a>
+
+    <a class="card" href="./v2-desktop-v1-ticker.html">
+      <span class="badge">Variante 1</span>
+      <h3>Ticker</h3>
+      <p>Barra amarilla horizontal entre la barra de deportes y el carrusel. Rota mensajes destacados de las salas más activas cada 6 segundos; el clic lleva a la ficha del evento con el chat abierto.</p>
+      <span class="link">Abrir prototipo</span>
+    </a>
+  </div>
+
+  <div class="section-head">
+    <span class="ic">📱</span>
+    <h2>Móvil</h2>
+    <span class="count">3 variantes</span>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="./v2-mobile-v2-chatrow.html">
+      <span class="badge">Variante 2</span>
+      <h3>Chat en la ficha del evento</h3>
+      <p>Línea de chat en la parte inferior de cada tarjeta de evento. Incluye ejemplo de fallback ("Chat recién abierto") para salas con poca actividad.</p>
+      <span class="link">Abrir prototipo</span>
+    </a>
+
+    <a class="card" href="./v2-mobile-v3-heatmap.html">
+      <span class="badge">Variante 3</span>
+      <h3>Heatmap por deporte</h3>
+      <p>Tarjeta con encabezado amarillo tras la fila de iconos de deportes. Grilla 3×2; al tocar se despliega la lista de mensajes destacados del deporte.</p>
+      <span class="link">Abrir prototipo</span>
+    </a>
+
+    <a class="card" href="./v2-mobile-v1-ticker.html">
+      <span class="badge">Variante 1</span>
+      <h3>Ticker</h3>
+      <p>Banner amarillo delgado de una sola línea, en el mismo estilo que los banners de SporTinder / Hot Bets. Rota mensajes cada 5 segundos. Es la integración más ligera y menos invasiva.</p>
+      <span class="link">Abrir prototipo</span>
+    </a>
+  </div>
+
+  <footer>
+    Prototipos <b>BetChat × DoradoBet</b> · datos y mensajes mock · 2026
+  </footer>
+</div>
+
+</body>
+</html>

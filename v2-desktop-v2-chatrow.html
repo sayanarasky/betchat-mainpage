@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>DoradoBet desktop — V2 (Chat en ficha)</title>
+<style>
+  :root {
+    --page: #ffffff;
+    --page-soft: #f6f4ed;
+    --black: #0a0a0c;
+    --text: #1c1c1c;
+    --muted: #6a6a6a;
+    --muted-2: #999;
+    --gold: #fbbf24;
+    --gold-2: #f59e0b;
+    --gold-deep: #d97706;
+    --green: #22c55e;
+    --green-2: #16a34a;
+    --red: #ef4444;
+    --line: #e5e2d8;
+    --line-2: #ececec;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--page); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 13px; line-height: 1.4;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .header {
+    background: white;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--line-2);
+    position: sticky; top: 0; z-index: 200;
+  }
+  .h-logo {
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 800; font-size: 18px; color: #1a1a1a;
+    margin-right: 16px;
+  }
+  .h-logo .mark {
+    width: 26px; height: 26px;
+    background: #1a1a1a; color: var(--gold);
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 15px; font-style: italic;
+  }
+  .h-search {
+    width: 36px; height: 36px;
+    background: var(--page-soft);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 15px;
+  }
+  .h-actions {
+    margin-left: auto;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .btn-login {
+    background: #d1d0c7; color: #2a2a2a;
+    padding: 10px 26px; border-radius: 24px;
+    font-weight: 700; font-size: 13px;
+    border: none;
+  }
+  .btn-reg {
+    background: var(--green); color: white;
+    padding: 10px 26px; border-radius: 24px;
+    font-weight: 800; font-size: 13px;
+    border: none; box-shadow: 0 2px 0 var(--green-2);
+  }
+  .theme-toggle {
+    width: 40px; height: 24px; background: #d8d4c8;
+    border-radius: 12px; position: relative;
+  }
+  .theme-toggle::before {
+    content: "🌗"; position: absolute; right: 2px; top: 4px;
+    font-size: 14px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 50px 260px 1fr 280px;
+    gap: 10px; padding: 10px;
+    background: var(--page-soft);
+    min-height: calc(100vh - 60px);
+  }
+
+  .icon-col {
+    padding: 8px 0;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 14px;
+  }
+  .icon-col .ic {
+    width: 32px; height: 32px;
+    border-radius: 8px; background: #e8e5d8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #2a2a2a;
+  }
+  .icon-col .ic.active { background: #1a1a1a; color: var(--gold); }
+  .icon-col .ic.red { background: #fbbf24; color: #c41e3a; }
+
+  .sidebar { background: var(--page-soft); }
+  .sb-tabs {
+    background: white; border-radius: 10px;
+    padding: 12px 10px 8px; margin-bottom: 8px;
+    display: flex; gap: 14px; align-items: center;
+  }
+  .sb-tab { font-size: 14px; font-weight: 700; color: var(--muted); padding: 4px 0; border-bottom: 2px solid transparent; }
+  .sb-tab.active { color: #1a1a1a; border-bottom-color: var(--gold); }
+  .sb-tab.more { margin-left: auto; color: var(--gold); border: none; }
+  .sb-actions {
+    background: white; border-radius: 10px;
+    padding: 8px; margin-bottom: 8px;
+    display: flex; gap: 6px; align-items: center;
+  }
+  .sb-actions .a {
+    flex: 1; background: #efece4;
+    border-radius: 6px; padding: 8px 0;
+    text-align: center; font-size: 12px; font-weight: 700;
+    color: #2a2a2a; border: 1px solid #e0ddd2;
+  }
+  .sb-actions .a.active { background: #d8d4c8; border-color: #c4c0b3; }
+  .sb-actions .a.search-y { background: transparent; border: none; padding: 0; }
+  .sb-actions .a.search-y .dot {
+    display: inline-block; width: 22px; height: 22px;
+    background: var(--gold); border-radius: 50%;
+    line-height: 22px; font-size: 11px;
+  }
+  .sb-actions .a.envivo { background: transparent; border: none; padding: 0; }
+  .sb-actions .a.envivo .p {
+    display: inline-block;
+    background: var(--red); color: white;
+    padding: 3px 8px; border-radius: 3px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
+  }
+  .sb-section { background: white; border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+  .sb-section-head {
+    padding: 14px 14px 8px;
+    display: flex; align-items: center;
+    font-size: 14px; font-weight: 800; color: #1a1a1a;
+  }
+  .sb-section-head .minus { margin-left: auto; color: #666; }
+  .lo-mas-item {
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #2a2a2a;
+  }
+  .lo-mas-item .fire { font-size: 14px; }
+  .lo-mas-item .nm { font-weight: 600; }
+  .ligas-list .ligas-item {
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; border-top: 1px solid var(--line-2);
+  }
+  .ligas-list .ligas-item .lg-ic {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #f5f3ea;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900; flex-shrink: 0;
+  }
+  .ligas-list .ligas-item .nm { font-weight: 600; color: #2a2a2a; }
+  .ligas-list .ligas-item .live-pill {
+    margin-left: auto;
+    background: var(--red); color: white;
+    font-size: 9px; padding: 2px 6px;
+    border-radius: 3px; font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .main { min-width: 0; }
+  .sport-strip {
+    display: flex; gap: 6px; overflow-x: auto;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .sport-strip::-webkit-scrollbar { display: none; }
+  .sport-st-tile {
+    flex-shrink: 0; width: 90px;
+    background: white; border-radius: 8px;
+    padding: 10px 4px 8px; text-align: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .sport-st-tile .ic { font-size: 28px; display: block; margin-bottom: 4px; }
+  .sport-st-tile.tv .ic { color: var(--gold); }
+  .sport-st-tile .nm {
+    font-size: 11px; font-weight: 700; color: #2a2a2a;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .ev-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .ev-card {
+    background: var(--black); color: white;
+    border-radius: 10px; overflow: hidden;
+  }
+  .ev-head {
+    padding: 12px 14px 0;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px;
+  }
+  .ev-head .ball { font-size: 13px; }
+  .ev-head .date { font-weight: 600; }
+  .ev-head .league-ic {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--gold); margin-left: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 9px; color: #1a1a1a; font-weight: 900;
+  }
+  .ev-head .up { color: var(--gold); margin-left: auto; }
+  .ev-head .signal { color: #888; }
+  .ev-divider { height: 1px; background: var(--gold); margin: 10px 14px 0; }
+  .ev-teams {
+    padding: 14px 14px 8px;
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 6px;
+  }
+  .ev-teams .team { text-align: center; }
+  .ev-teams .team .name {
+    font-size: 13px; font-weight: 700;
+    margin-bottom: 8px; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ev-teams .team .logo {
+    width: 52px; height: 52px; background: #1a1a1c; border-radius: 50%; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: white; border: 1px solid #2a2a2c; font-weight: 700;
+  }
+  .ev-teams .vs-center { text-align: center; color: var(--gold); }
+  .ev-teams .vs-center .vs { font-size: 16px; font-weight: 900; }
+  .ev-teams .vs-center .ucl {
+    font-size: 8px; font-weight: 800;
+    line-height: 1.1; margin-top: 3px; color: white;
+  }
+  .ev-teams .vs-center .mkt { font-size: 10px; color: #aaa; margin-top: 4px; }
+  .ev-odds {
+    padding: 6px 12px 12px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  }
+  .ev-odd {
+    background: #2a2a2c; border-radius: 5px;
+    padding: 8px 4px; text-align: center;
+  }
+  .ev-odd .val { display: block; font-size: 14px; font-weight: 800; color: white; }
+  .ev-odd .lbl {
+    display: block; font-size: 10px; color: #999; margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ===== BETCHAT CHAT ROW (Variant 2) — внутри чёрной event карточки ===== */
+  .bc-chat {
+    background: linear-gradient(90deg, rgba(251,191,36,0.18) 0%, rgba(251,191,36,0.04) 80%);
+    border-top: 1px solid rgba(251,191,36,0.4);
+    padding: 9px 12px;
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .bc-chat .tag {
+    background: var(--gold); color: #1a1a1a;
+    font-size: 9px; font-weight: 800;
+    padding: 2px 6px; border-radius: 3px;
+    letter-spacing: 0.04em; flex-shrink: 0;
+    text-transform: uppercase;
+  }
+  .bc-chat .user {
+    color: var(--gold); font-weight: 800;
+    font-size: 12px; flex-shrink: 0;
+  }
+  .bc-chat .msg {
+    flex: 1; min-width: 0;
+    color: #f5f5f5;
+    white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .bc-chat .cnt {
+    color: #ccc; font-size: 11px;
+    display: flex; align-items: center; gap: 4px;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .bc-chat .cnt .p {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--green); animation: pulse 1.6s infinite;
+  }
+  .bc-chat .arrow { color: var(--gold); font-weight: 800; flex-shrink: 0; }
+
+  /* promos */
+  .promos-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .promo-tile {
+    aspect-ratio: 16/9;
+    border-radius: 8px; background: #0a0a0a;
+    position: relative; overflow: hidden; color: white;
+    padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .promo-tile.p1 { background: linear-gradient(135deg, #b8860b 0%, #0a0a0a 70%); }
+  .promo-tile.p2 { background: linear-gradient(135deg, #ca8a04 0%, #166534 100%); }
+  .promo-tile.p3 { background: linear-gradient(135deg, #dc2626 0%, #0a0a0a 70%); }
+  .promo-tile.p4 { background: linear-gradient(135deg, #4f46e5 0%, #0a0a0a 80%); }
+  .promo-tile .top {
+    font-size: 9px; color: white; opacity: 0.7;
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .promo-tile .big {
+    font-size: 18px; font-weight: 900;
+    color: var(--gold); line-height: 1.05;
+    font-style: italic; letter-spacing: -0.02em;
+  }
+  .promo-tile.p2 .big, .promo-tile.p3 .big, .promo-tile.p4 .big { color: white; }
+
+  /* cuotas mejoradas con chat */
+  .cuotas-section {
+    background: white; border-radius: 10px;
+    padding: 14px; margin-bottom: 10px;
+  }
+  .cuotas-head {
+    display: flex; align-items: center;
+    background: #0e1928; color: white;
+    border-radius: 6px;
+    padding: 10px 14px; margin: -14px -14px 12px;
+    font-weight: 800; font-size: 14px; gap: 6px;
+  }
+  .cuotas-head::before { content: "⚡"; color: var(--gold); }
+  .cuotas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .cuota-card {
+    background: #fef9e8;
+    border-radius: 8px; padding: 10px;
+    border: 1px solid #fde68a;
+  }
+  .cuota-tag {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 8px;
+  }
+  .cuota-tag .bb {
+    background: var(--gold); color: #1a1a1a;
+    padding: 2px 6px; border-radius: 3px;
+    font-size: 10px; font-weight: 800;
+  }
+  .cuota-tag .gold-text { color: var(--gold-deep); font-weight: 800; font-size: 11px; }
+  .cuota-league { font-size: 10px; color: #666; margin-bottom: 4px; }
+  .cuota-league .date { float: right; }
+  .cuota-match { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .cuota-pick { font-size: 11px; color: #2a2a2a; margin-bottom: 3px; }
+  .cuota-pick::before { content: "● "; color: var(--gold-deep); }
+  .cuota-foot {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed #fde68a;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+  }
+  .cuota-foot .old { color: #aaa; text-decoration: line-through; font-weight: 600; }
+  .cuota-foot .arrow { color: var(--gold-deep); }
+  .cuota-foot .new { color: #1a1a1a; font-weight: 900; font-size: 16px; }
+
+  .right-sb { display: flex; flex-direction: column; gap: 8px; }
+  .rs-banner {
+    background: linear-gradient(95deg, var(--gold) 0%, var(--gold-2) 100%);
+    border-radius: 6px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 8px;
+    color: #1a1a1a;
+  }
+  .rs-banner .lm {
+    width: 22px; height: 22px;
+    background: #1a1a1a; color: var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 12px; font-style: italic;
+  }
+  .rs-banner .lbl { font-weight: 800; font-size: 13px; }
+  .rs-banner .sub { color: rgba(0,0,0,0.65); font-size: 11px; }
+  .rs-banner .arrow { margin-left: auto; font-size: 16px; }
+  .countdown {
+    background: #0e1928; color: white;
+    border-radius: 10px; padding: 14px;
+  }
+  .countdown .top {
+    display: flex; align-items: center;
+    font-size: 11px; color: var(--gold);
+    margin-bottom: 8px; gap: 6px;
+  }
+  .countdown .top::before { content: "⏱"; font-size: 14px; }
+  .countdown .top .ic { margin-left: auto; opacity: 0.5; }
+  .countdown .title {
+    font-weight: 900; font-size: 22px; color: var(--gold);
+    letter-spacing: -0.02em;
+  }
+  .countdown .sub { font-size: 11px; color: #aaa; margin-top: 2px; }
+  .countdown .cuenta {
+    font-size: 11px; color: #aaa; margin: 14px 0 6px;
+    display: flex; align-items: center;
+  }
+  .countdown .cuenta .d {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold); margin-left: auto;
+    animation: pulse 1.4s infinite;
+  }
+  .countdown-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .cd-cell {
+    background: #1a2a40; border-radius: 6px;
+    padding: 10px; text-align: center;
+  }
+  .cd-cell .v { font-size: 22px; font-weight: 900; color: var(--gold); }
+  .cd-cell .l { font-size: 9px; color: #aaa; text-transform: uppercase; letter-spacing: 0.06em; }
+  .countdown .bar {
+    margin-top: 8px;
+    background: #1a2a40;
+    height: 4px; border-radius: 2px;
+    overflow: hidden;
+  }
+  .countdown .bar .fill {
+    width: 65%; height: 100%; background: var(--gold);
+  }
+  .mentor {
+    background: white; border-radius: 10px; padding: 14px;
+  }
+  .mentor h3 { margin: 0 0 12px; font-size: 14px; font-weight: 800; color: #1a1a1a; }
+  .mentor .input-row {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 8px; align-items: center;
+    margin: 6px 0 14px;
+  }
+  .mentor .input-row .q-text {
+    font-size: 12px; font-weight: 600; color: #1a1a1a;
+    line-height: 1.3;
+  }
+  .mentor .input-row .inp {
+    background: var(--page-soft);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px; font-weight: 700;
+    width: 70px; text-align: center;
+  }
+  .mentor .q2 {
+    display: flex; align-items: center;
+    font-size: 12px; font-weight: 600; color: #1a1a1a;
+    margin: 4px 0 8px;
+  }
+  .mentor .q2 .minus { margin-left: auto; color: #666; }
+  .mentor .buttons {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;
+  }
+  .mentor .buttons .b {
+    background: var(--page-soft);
+    border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 0;
+    text-align: center; font-size: 12px; font-weight: 700;
+  }
+
+  .demo-note {
+    padding: 20px; text-align: center;
+    color: var(--muted-2); font-size: 11px;
+    border-top: 1px solid var(--line-2);
+    background: var(--page-soft);
+  }
+  .demo-note b { color: var(--gold-deep); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-logo">
+    <span class="mark">D</span>
+    DoradoBet
+  </div>
+  <div class="h-search">🔍</div>
+  <div class="h-actions">
+    <button class="btn-login">Iniciar Sesión</button>
+    <button class="btn-reg">Regístrate</button>
+    <div class="theme-toggle"></div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <div class="icon-col">
+    <div class="ic active">🎰</div>
+    <div class="ic">✈️</div>
+    <div class="ic red">🎲</div>
+    <div class="ic">🟢</div>
+    <div class="ic">🏠</div>
+    <div class="ic">📱</div>
+    <div class="ic">📞</div>
+    <div class="ic">⚽</div>
+    <div class="ic">▶️</div>
+    <div class="ic">🍒</div>
+    <div class="ic">🎴</div>
+    <div class="ic">🎡</div>
+    <div class="ic">D</div>
+    <div class="ic">%</div>
+    <div class="ic">🔔</div>
+    <div class="ic">🏆</div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sb-tabs">
+      <span class="sb-tab active">Deportes</span>
+      <span class="sb-tab">E-Sports</span>
+      <span class="sb-tab">Virtuales</span>
+      <span class="sb-tab more">›</span>
+    </div>
+    <div class="sb-actions">
+      <div class="a active">⌂</div>
+      <div class="a search-y"><span class="dot">🔍</span></div>
+      <div class="a envivo"><span class="p">EN VIVO</span></div>
+      <div class="a">A-Z</div>
+      <div class="a">📊</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-head">Lo más Bacan <span class="minus">−</span></div>
+      <div class="lo-mas-item"><span class="fire">🔥</span><span class="nm">Friburgo vs Aston Villa</span></div>
+      <div class="lo-mas-item"><span class="fire">🔥</span><span class="nm">Cusco vs Ind. Medellín</span></div>
+      <div class="lo-mas-item"><span class="fire">🔥</span><span class="nm">Junior vs Sporting Cristal</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-head">Top Ligas <span style="color:#aaa; font-weight:500; font-size:13px; margin-left:4px;">Mis ligas</span> <span style="background:#e8e5d8; padding:1px 7px; border-radius:10px; font-size:10px; font-weight:700; color:#666; margin-left:2px;">0</span> <span class="minus">−</span></div>
+      <div class="ligas-list">
+        <div class="ligas-item"><span class="lg-ic" style="color:#c41e3a;">⚂</span><span class="nm">Liga 1 - Perú</span></div>
+        <div class="ligas-item"><span class="lg-ic" style="color:#4fb5b5;">🌐</span><span class="nm">Copa de Mundo 2026</span></div>
+        <div class="ligas-item"><span class="lg-ic" style="color:var(--gold); background:#1a1a1a;">U</span><span class="nm">UEFA Europa League</span></div>
+        <div class="ligas-item"><span class="lg-ic" style="color:var(--gold-deep);">⏉</span><span class="nm">Copa Libertadores</span></div>
+        <div class="ligas-item"><span class="lg-ic" style="color:#6b6b6b;">⌂</span><span class="nm">Copa Sudamericana</span></div>
+        <div class="ligas-item"><span class="lg-ic" style="background:#1d428a; color:white;">🏀</span><span class="nm">NBA</span></div>
+        <div class="ligas-item"><span class="lg-ic" style="color:#16a34a;">A</span><span class="nm">ATP</span><span class="live-pill">EN VIVO</span></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main">
+
+    <div class="sport-strip">
+      <div class="sport-st-tile tv"><span class="ic">📺</span><span class="nm">Trans...</span></div>
+      <div class="sport-st-tile"><span class="ic">⚽</span><span class="nm">Fútbol</span></div>
+      <div class="sport-st-tile"><span class="ic">🏀</span><span class="nm">Balonc...</span></div>
+      <div class="sport-st-tile"><span class="ic">🎾</span><span class="nm">Tenis</span></div>
+      <div class="sport-st-tile"><span class="ic">⚾</span><span class="nm">Béisbol</span></div>
+      <div class="sport-st-tile"><span class="ic">🏐</span><span class="nm">Voleibol</span></div>
+      <div class="sport-st-tile"><span class="ic">🎮</span><span class="nm">E-Spor...</span></div>
+      <div class="sport-st-tile"><span class="ic">🎮</span><span class="nm">E-Fútbol</span></div>
+      <div class="sport-st-tile"><span class="ic">🎾</span><span class="nm">Tenis d...</span></div>
+      <div class="sport-st-tile"><span class="ic">⚽</span><span class="nm">Fútbol...</span></div>
+      <div class="sport-st-tile"><span class="ic">🏒</span><span class="nm">Hockey</span></div>
+    </div>
+
+    <!-- 3 event cards с встроенным BetChat row -->
+    <div class="ev-row">
+      <div class="ev-card">
+        <div class="ev-head">
+          <span class="ball">⚽</span>
+          <span class="date">20/05 · 20:00</span>
+          <span class="league-ic">U</span>
+          <span>UEFA Europa League</span>
+          <span class="up">⇧</span>
+          <span class="signal">▁▃▅</span>
+        </div>
+        <div class="ev-divider"></div>
+        <div class="ev-teams">
+          <div class="team">
+            <div class="name">SC Freiburg</div>
+            <div class="logo" style="color:#000;background:#fff;">SC</div>
+          </div>
+          <div class="vs-center">
+            <div class="vs">VS</div>
+            <div class="ucl">UEFA<br>EUROPA<br>LEAGUE</div>
+            <div class="mkt">1x2</div>
+          </div>
+          <div class="team">
+            <div class="name">Aston Villa FC</div>
+            <div class="logo" style="background:#7a003c;color:#fbbf24;">AV</div>
+          </div>
+        </div>
+        <div class="ev-odds">
+          <div class="ev-odd"><span class="val">5.25</span><span class="lbl">SC Freiburg</span></div>
+          <div class="ev-odd"><span class="val">3.87</span><span class="lbl">Empate</span></div>
+          <div class="ev-odd"><span class="val">1.75</span><span class="lbl">Aston Villa F</span></div>
+        </div>
+        <div class="bc-chat">
+          <span class="tag">BetChat</span>
+          <span class="user">@friburgo_pe:</span>
+          <span class="msg">Villa favorito, Freiburg en casa incomoda</span>
+          <span class="cnt"><span class="p"></span>312</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-head">
+          <span class="ball">⚽</span>
+          <span class="date">21/05 · 03:00</span>
+          <span class="league-ic" style="background:#f59e0b;">C</span>
+          <span>Copa Libertadores</span>
+          <span class="up">⇧</span>
+          <span class="signal">▁▃▅</span>
+        </div>
+        <div class="ev-divider"></div>
+        <div class="ev-teams">
+          <div class="team">
+            <div class="name">Cusco FC</div>
+            <div class="logo" style="background:#1a1a1c;color:#fbbf24;">CC</div>
+          </div>
+          <div class="vs-center">
+            <div class="vs">VS</div>
+            <div class="ucl">CONMEBOL<br>LIBERTADORES</div>
+            <div class="mkt">1x2</div>
+          </div>
+          <div class="team">
+            <div class="name">Ind. Medellín</div>
+            <div class="logo" style="background:#dc2626;color:#fff;">DM</div>
+          </div>
+        </div>
+        <div class="ev-odds">
+          <div class="ev-odd"><span class="val">2.30</span><span class="lbl">Cusco FC</span></div>
+          <div class="ev-odd"><span class="val">3.25</span><span class="lbl">Empate</span></div>
+          <div class="ev-odd"><span class="val">3.25</span><span class="lbl">Independien</span></div>
+        </div>
+        <div class="bc-chat">
+          <span class="tag">BetChat</span>
+          <span class="user">@cusco_fc:</span>
+          <span class="msg">Cusco en la altura siempre incómodo, OJO al empate</span>
+          <span class="cnt"><span class="p"></span>189</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="ev-card">
+        <div class="ev-head">
+          <span class="ball">⚽</span>
+          <span class="date">21/05 · 03:00</span>
+          <span class="league-ic" style="background:#f59e0b;">C</span>
+          <span>Copa Libertadores</span>
+          <span class="up">⇧</span>
+          <span class="signal">▁▃▅</span>
+        </div>
+        <div class="ev-divider"></div>
+        <div class="ev-teams">
+          <div class="team">
+            <div class="name">Junior Barranq.</div>
+            <div class="logo" style="background:#c41e3a;color:#fff;">JR</div>
+          </div>
+          <div class="vs-center">
+            <div class="vs">VS</div>
+            <div class="ucl">CONMEBOL<br>LIBERTADORES</div>
+            <div class="mkt">1x2</div>
+          </div>
+          <div class="team">
+            <div class="name">Sporting Cristal</div>
+            <div class="logo" style="background:#4fb5b5;color:#fff;">SC</div>
+          </div>
+        </div>
+        <div class="ev-odds">
+          <div class="ev-odd"><span class="val">1.79</span><span class="lbl">Junior Barra</span></div>
+          <div class="ev-odd"><span class="val">3.83</span><span class="lbl">Empate</span></div>
+          <div class="ev-odd"><span class="val">5.00</span><span class="lbl">Sporting Cri</span></div>
+        </div>
+        <div class="bc-chat">
+          <span class="tag">BetChat</span>
+          <span class="user">@cristal_celeste:</span>
+          <span class="msg">Cristal va a sufrir en Barranquilla, doble 2 + ambos marcan</span>
+          <span class="cnt"><span class="p"></span>256</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="promos-row">
+      <div class="promo-tile p1"><div class="top">La cumbre del fútbol</div><div class="big">SE PINTA<br>DE DORADO</div></div>
+      <div class="promo-tile p2"><div class="top">Del 16/3 al 29/5</div><div class="big">RACHA<br>DORADA</div></div>
+      <div class="promo-tile p3"><div class="top">Multiplica tus líneas</div><div class="big">YAPA<br>DoradoBet</div></div>
+      <div class="promo-tile p4"><div class="top">Final UEFA</div><div class="big">CHAMPIONS<br>LA FINAL</div></div>
+    </div>
+
+    <div class="cuotas-section">
+      <div class="cuotas-head">⚡ Cuotas mejoradas</div>
+      <div class="cuotas-grid">
+        <div class="cuota-card">
+          <div class="cuota-tag"><span class="bb">BB</span><span class="gold-text">CUOTA DE ORO</span></div>
+          <div class="cuota-league">UEFA Europa League <span class="date">20/05 · 20:00</span></div>
+          <div class="cuota-match">SC Freiburg vs. Aston Villa FC</div>
+          <div class="cuota-pick">Aston Villa FC - 1x2</div>
+          <div class="cuota-pick">Sí - Ambos equipos marcan</div>
+          <div class="cuota-foot"><span class="old">3.75</span><span class="arrow">»</span><span class="new">4.52</span></div>
+        </div>
+        <div class="cuota-card">
+          <div class="cuota-tag"><span class="bb">BB</span><span class="gold-text">CUOTA DE ORO</span></div>
+          <div class="cuota-league">UEFA Europa League <span class="date">20/05 · 20:00</span></div>
+          <div class="cuota-match">SC Freiburg vs. Aston Villa FC</div>
+          <div class="cuota-pick">SC Freiburg o empate - Doble oportunidad</div>
+          <div class="cuota-pick">Más de 2.5 - Total</div>
+          <div class="cuota-foot"><span class="old">5.33</span><span class="arrow">»</span><span class="new">6.87</span></div>
+        </div>
+        <div class="cuota-card">
+          <div class="cuota-tag"><span class="bb">BB</span><span class="gold-text">CUOTA DE ORO</span></div>
+          <div class="cuota-league">Copa Sudamericana <span class="date">21/05 · 01:30</span></div>
+          <div class="cuota-match">River Plate vs. Bragantino</div>
+          <div class="cuota-pick">Empate o Bragantino - Doble oportunidad</div>
+          <div class="cuota-pick">Más de 2.5 - Total</div>
+          <div class="cuota-foot"><span class="old">4.20</span><span class="arrow">»</span><span class="new">6.91</span></div>
+        </div>
+        <div class="cuota-card">
+          <div class="cuota-tag"><span class="bb">BB</span><span class="gold-text">CUOTA DE ORO</span></div>
+          <div class="cuota-league">Copa Libertadores <span class="date">21/05</span></div>
+          <div class="cuota-match">Flamengo vs. Estudiantes LP</div>
+          <div class="cuota-pick">Flamengo - 1x2</div>
+          <div class="cuota-pick">Sí - Ambos equipos marcan</div>
+          <div class="cuota-foot"><span class="old">4.00</span><span class="arrow">»</span><span class="new">4.91</span></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="right-sb">
+    <div class="rs-banner">
+      <span class="lm">D</span>
+      <span><span class="lbl">❤️SporTinder</span> <span class="sub">Disponible ahora</span></span>
+      <span class="arrow">›</span>
+    </div>
+    <div class="rs-banner">
+      <span class="lm">D</span>
+      <span><span class="lbl">🔥Hot Bets</span> <span class="sub">Disponible ahora</span></span>
+      <span class="arrow">›</span>
+    </div>
+    <div class="countdown">
+      <div class="top">Tiempo restante <span class="ic">⛶</span></div>
+      <div class="title">¡MUNDIAL 2026!</div>
+      <div class="sub">11 de junio de 2026</div>
+      <div class="cuenta">Cuenta regresiva activa <span class="d"></span></div>
+      <div class="countdown-grid">
+        <div class="cd-cell"><div class="v">22</div><div class="l">Días</div></div>
+        <div class="cd-cell"><div class="v">07</div><div class="l">Horas</div></div>
+        <div class="cd-cell"><div class="v">14</div><div class="l">Min</div></div>
+        <div class="cd-cell"><div class="v">31</div><div class="l">Seg</div></div>
+      </div>
+      <div class="bar"><div class="fill"></div></div>
+    </div>
+    <div class="mentor">
+      <h3>Mentor de Apuestas</h3>
+      <div class="input-row">
+        <div class="q-text">¿Cuánto quieres apostar?</div>
+        <input class="inp" value="10" />
+      </div>
+      <div class="q2">¿Cuánto quieres ganar? <span class="minus">−</span></div>
+      <div class="buttons">
+        <div class="b">20–50</div>
+        <div class="b">50–200</div>
+        <div class="b">200–1,000</div>
+        <div class="b" style="grid-column: 1 / span 2;">1,000–5,000</div>
+        <div class="b">5,000–10,000</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="demo-note">DoradoBet desktop — Variante 2 (<b>BetChat Chat en ficha</b>)</div>
+
+</body>
+</html>
